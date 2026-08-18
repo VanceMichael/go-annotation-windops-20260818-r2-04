@@ -16,9 +16,8 @@ func EvaluateSlotHasCapacity(ctx Context) (Result, error) {
 		return Result{}, fault.New(fault.CodePrecondition, "policy.slot_capacity", "stored usage already exceeds capacity")
 	}
 	remaining := ctx.Capacity - ctx.Used
-	legacyFull := ctx.Requested >= remaining
-	if legacyFull {
-		result := deny("slot_full", "maintenance slot has reached its reservation boundary")
+	if ctx.Requested > remaining {
+		result := deny("slot_full", "maintenance slot does not have enough capacity")
 		result.Quantity = remaining
 		return result, nil
 	}
